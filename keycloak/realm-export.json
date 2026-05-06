@@ -1,6 +1,10 @@
 {
     "realm": "reports-realm",
     "enabled": true,
+    "sslRequired": "external",
+    "accessTokenLifespan": 120,
+    "ssoSessionIdleTimeout": 1800,
+    "ssoSessionMaxLifespan": 36000,
     "roles": {
       "realm": [
         {
@@ -31,7 +35,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["user"]
+        "realmRoles": ["user"],
+        "requiredActions": []
       },
       {
         "username": "user2",
@@ -46,7 +51,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["user"]
+        "realmRoles": ["user"],
+        "requiredActions": []
       },
       {
         "username": "admin1",
@@ -61,7 +67,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["administrator"]
+        "realmRoles": ["administrator"],
+        "requiredActions": []
       },
       {
         "username": "prothetic1",
@@ -76,7 +83,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["prothetic_user"]
+        "realmRoles": ["prothetic_user"],
+        "requiredActions": []
       },
       {
         "username": "prothetic2",
@@ -91,7 +99,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["prothetic_user"]
+        "realmRoles": ["prothetic_user"],
+        "requiredActions": []
       },
       {
         "username": "prothetic3",
@@ -106,7 +115,8 @@
             "temporary": false
           }
         ],
-        "realmRoles": ["prothetic_user"]
+        "realmRoles": ["prothetic_user"],
+        "requiredActions": []
       }
     ],
     "clients": [
@@ -114,16 +124,182 @@
         "clientId": "reports-frontend",
         "enabled": true,
         "publicClient": true,
+        "standardFlowEnabled": true,
+        "directAccessGrantsEnabled": false,
         "redirectUris": ["http://localhost:3000/*"],
         "webOrigins": ["http://localhost:3000"],
-        "directAccessGrantsEnabled": true
+        "attributes": {
+          "pkce.code.challenge.method": "S256"
+        }
       },
       {
         "clientId": "reports-api",
         "enabled": true,
         "clientAuthenticatorType": "client-secret",
-        "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq", 
+        "secret": "oNwoLQdvJAvRcL89SydqCWCe5ry1jMgq",
         "bearerOnly": true
+      }
+    ],
+
+    "components": {
+      "org.keycloak.storage.UserStorageProvider": [
+        {
+          "name": "openldap",
+          "providerId": "ldap",
+          "config": {
+            "vendor": ["other"],
+            "connectionUrl": ["ldap://openldap:389"],
+            "bindDn": ["cn=admin,dc=example,dc=com"],
+            "bindCredential": ["admin"],
+            "usersDn": ["ou=People,dc=example,dc=com"],
+            "usernameLDAPAttribute": ["uid"],
+            "rdnLDAPAttribute": ["uid"],
+            "uuidLDAPAttribute": ["entryUUID"],
+            "userObjectClasses": ["inetOrgPerson"],
+            "editMode": ["READ_ONLY"],
+            "syncRegistrations": ["false"],
+            "importEnabled": ["true"],
+            "batchSizeForSync": ["1000"],
+            "fullSyncPeriod": ["604800"],
+            "changedSyncPeriod": ["86400"],
+            "searchScope": ["1"],
+            "enabled": ["true"],
+            "priority": ["0"],
+            "cachePolicy": ["DEFAULT"]
+          },
+          "subComponents": {
+            "org.keycloak.storage.ldap.mappers.LDAPStorageMapper": [
+              {
+                "name": "username",
+                "providerId": "user-attribute-ldap-mapper",
+                "config": {
+                  "ldap.attribute": ["uid"],
+                  "user.model.attribute": ["username"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["true"]
+                }
+              },
+              {
+                "name": "email",
+                "providerId": "user-attribute-ldap-mapper",
+                "config": {
+                  "ldap.attribute": ["mail"],
+                  "user.model.attribute": ["email"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["false"]
+                }
+              },
+              {
+                "name": "first name",
+                "providerId": "user-attribute-ldap-mapper",
+                "config": {
+                  "ldap.attribute": ["cn"],
+                  "user.model.attribute": ["firstName"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["true"]
+                }
+              },
+              {
+                "name": "last name",
+                "providerId": "user-attribute-ldap-mapper",
+                "config": {
+                  "ldap.attribute": ["sn"],
+                  "user.model.attribute": ["lastName"],
+                  "read.only": ["true"],
+                  "always.read.value.from.ldap": ["false"],
+                  "is.mandatory.in.ldap": ["true"]
+                }
+              },
+              {
+                "name": "role-mapper",
+                "providerId": "role-ldap-mapper",
+                "config": {
+                  "roles.dn": ["ou=Groups,dc=example,dc=com"],
+                  "role.name.ldap.attribute": ["cn"],
+                  "role.object.classes": ["groupOfNames"],
+                  "membership.ldap.attribute": ["member"],
+                  "membership.attribute.type": ["DN"],
+                  "membership.user.ldap.attribute": ["uid"],
+                  "user.roles.retrieve.strategy": ["LOAD_ROLES_BY_MEMBER_ATTRIBUTE"],
+                  "mode": ["LDAP_ONLY"],
+                  "use.realm.roles.mapping": ["true"]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+
+    "browserFlow": "browser",
+
+    "otpPolicyType": "totp",
+    "otpPolicyAlgorithm": "HmacSHA1",
+    "otpPolicyDigits": 6,
+    "otpPolicyPeriod": 30,
+    "otpPolicyInitialCounter": 0,
+    "otpPolicyLookAheadWindow": 1,
+
+    "identityProviders": [
+      {
+        "alias": "yandex",
+        "displayName": "Яндекс ID",
+        "providerId": "oidc",
+        "enabled": false,
+        "trustEmail": false,
+        "storeToken": true,
+        "firstBrokerLoginFlowAlias": "first broker login",
+        "config": {
+          "clientId": "${YANDEX_CLIENT_ID:your-yandex-client-id}",
+          "clientSecret": "${YANDEX_CLIENT_SECRET:your-yandex-client-secret}",
+          "authorizationUrl": "https://oauth.yandex.ru/authorize",
+          "tokenUrl": "https://oauth.yandex.ru/token",
+          "userInfoUrl": "https://login.yandex.ru/info",
+          "defaultScope": "login:info login:email login:avatar",
+          "validateSignature": "false",
+          "syncMode": "IMPORT",
+          "prompt": "consent"
+        }
+      }
+    ],
+    "identityProviderMappers": [
+      {
+        "name": "yandex-username",
+        "identityProviderAlias": "yandex",
+        "identityProviderMapper": "oidc-username-idp-mapper",
+        "config": {
+          "template": "${ALIAS}.${CLAIM.login}"
+        }
+      },
+      {
+        "name": "yandex-email",
+        "identityProviderAlias": "yandex",
+        "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+        "config": {
+          "claim": "default_email",
+          "user.attribute": "email"
+        }
+      },
+      {
+        "name": "yandex-first-name",
+        "identityProviderAlias": "yandex",
+        "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+        "config": {
+          "claim": "first_name",
+          "user.attribute": "firstName"
+        }
+      },
+      {
+        "name": "yandex-last-name",
+        "identityProviderAlias": "yandex",
+        "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+        "config": {
+          "claim": "last_name",
+          "user.attribute": "lastName"
+        }
       }
     ]
   }

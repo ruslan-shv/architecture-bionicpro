@@ -1,23 +1,18 @@
 import React from 'react';
-import { ReactKeycloakProvider } from '@react-keycloak/web';
-import Keycloak, { KeycloakConfig } from 'keycloak-js';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ReportPage from './components/ReportPage';
-
-const keycloakConfig: KeycloakConfig = {
-  url: process.env.REACT_APP_KEYCLOAK_URL,
-  realm: process.env.REACT_APP_KEYCLOAK_REALM||"",
-  clientId: process.env.REACT_APP_KEYCLOAK_CLIENT_ID||""
-};
-
-const keycloak = new Keycloak(keycloakConfig);
+import CallbackPage from './components/CallbackPage';
 
 const App: React.FC = () => {
   return (
-    <ReactKeycloakProvider authClient={keycloak}>
+    <BrowserRouter>
       <div className="App">
-        <ReportPage />
+        <Routes>
+          <Route path="/callback" element={<CallbackPage />} />
+          <Route path="/" element={<ReportPage />} />
+        </Routes>
       </div>
-    </ReactKeycloakProvider>
+    </BrowserRouter>
   );
 };
 

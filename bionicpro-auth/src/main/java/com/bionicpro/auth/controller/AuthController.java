@@ -48,7 +48,7 @@ public class AuthController {
 
         String redirectUri = URLEncoder.encode(appProperties.getFrontendUrl() + "/callback", StandardCharsets.UTF_8);
 
-        String authUrl = appProperties.getOidcBaseUrl() + "/auth"
+        String authUrl = appProperties.getOidcExternalUrl() + "/auth"
                 + "?client_id=" + appProperties.getClientId()
                 + "&response_type=code"
                 + "&scope=openid+profile+email"

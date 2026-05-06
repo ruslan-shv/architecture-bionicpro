@@ -57,6 +57,7 @@ services:
       - "8000:8000"
     environment:
       KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_EXTERNAL_URL: http://localhost:8080
       KEYCLOAK_REALM: reports-realm
       CLIENT_ID: reports-frontend
       FRONTEND_URL: http://localhost:3000
@@ -102,6 +103,7 @@ services:
     build:
       context: ./airflow
       dockerfile: Dockerfile
+    user: "${AIRFLOW_UID:-50000}:0"
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow_db:5432/airflow
@@ -109,6 +111,10 @@ services:
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
       AIRFLOW__WEBSERVER__EXPOSE_CONFIG: 'true'
+      _AIRFLOW_DB_MIGRATE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
@@ -121,7 +127,9 @@ services:
     command: >
       bash -c "
         airflow db migrate &&
+        airflow connections delete crm_postgres 2>/dev/null;
         airflow connections add crm_postgres --conn-type postgres --conn-host crm_db --conn-port 5432 --conn-schema crm --conn-login crm_user --conn-password crm_password || true &&
+        airflow connections delete clickhouse_http 2>/dev/null;
         airflow connections add clickhouse_http --conn-type http --conn-host clickhouse --conn-port 8123 || true &&
         airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true &&
         airflow webserver & airflow scheduler

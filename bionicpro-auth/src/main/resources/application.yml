@@ -3,6 +3,7 @@ server:
 
 app:
   keycloak-url: ${KEYCLOAK_URL:http://keycloak:8080}
+  keycloak-external-url: ${KEYCLOAK_EXTERNAL_URL:http://localhost:8080}
   keycloak-realm: ${KEYCLOAK_REALM:reports-realm}
   client-id: ${CLIENT_ID:reports-frontend}
   frontend-url: ${FRONTEND_URL:http://localhost:3000}

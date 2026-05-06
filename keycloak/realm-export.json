@@ -36,7 +36,7 @@
           }
         ],
         "realmRoles": ["user"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       },
       {
         "username": "user2",
@@ -52,7 +52,7 @@
           }
         ],
         "realmRoles": ["user"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       },
       {
         "username": "admin1",
@@ -68,7 +68,7 @@
           }
         ],
         "realmRoles": ["administrator"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       },
       {
         "username": "prothetic1",
@@ -84,7 +84,7 @@
           }
         ],
         "realmRoles": ["prothetic_user"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       },
       {
         "username": "prothetic2",
@@ -100,7 +100,7 @@
           }
         ],
         "realmRoles": ["prothetic_user"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       },
       {
         "username": "prothetic3",
@@ -116,7 +116,7 @@
           }
         ],
         "realmRoles": ["prothetic_user"],
-        "requiredActions": ["CONFIGURE_TOTP"]
+        "requiredActions": []
       }
     ],
     "clients": [
@@ -234,47 +234,7 @@
       ]
     },
 
-    "authenticationFlows": [
-      {
-        "alias": "browser-with-otp",
-        "description": "Browser flow with mandatory OTP",
-        "providerId": "basic-flow",
-        "topLevel": true,
-        "builtIn": false,
-        "authenticationExecutions": [
-          {
-            "authenticator": "auth-cookie",
-            "requirement": "ALTERNATIVE",
-            "priority": 10
-          },
-          {
-            "flowAlias": "browser-with-otp forms",
-            "requirement": "ALTERNATIVE",
-            "priority": 20
-          }
-        ]
-      },
-      {
-        "alias": "browser-with-otp forms",
-        "description": "Username/password + OTP",
-        "providerId": "basic-flow",
-        "topLevel": false,
-        "builtIn": false,
-        "authenticationExecutions": [
-          {
-            "authenticator": "auth-username-password-form",
-            "requirement": "REQUIRED",
-            "priority": 10
-          },
-          {
-            "authenticator": "auth-otp-form",
-            "requirement": "REQUIRED",
-            "priority": 20
-          }
-        ]
-      }
-    ],
-    "browserFlow": "browser-with-otp",
+    "browserFlow": "browser",
 
     "otpPolicyType": "totp",
     "otpPolicyAlgorithm": "HmacSHA1",
@@ -288,7 +248,7 @@
         "alias": "yandex",
         "displayName": "Яндекс ID",
         "providerId": "oidc",
-        "enabled": true,
+        "enabled": false,
         "trustEmail": false,
         "storeToken": true,
         "firstBrokerLoginFlowAlias": "first broker login",

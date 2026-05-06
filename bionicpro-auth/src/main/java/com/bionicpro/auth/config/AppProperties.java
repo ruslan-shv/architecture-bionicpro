@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 public class AppProperties {
 
     private String keycloakUrl;
+    private String keycloakExternalUrl;
     private String keycloakRealm;
     private String clientId;
     private String frontendUrl;
@@ -16,6 +17,11 @@ public class AppProperties {
 
     public String getKeycloakUrl() { return keycloakUrl; }
     public void setKeycloakUrl(String keycloakUrl) { this.keycloakUrl = keycloakUrl; }
+
+    public String getKeycloakExternalUrl() {
+        return keycloakExternalUrl != null ? keycloakExternalUrl : keycloakUrl;
+    }
+    public void setKeycloakExternalUrl(String keycloakExternalUrl) { this.keycloakExternalUrl = keycloakExternalUrl; }
 
     public String getKeycloakRealm() { return keycloakRealm; }
     public void setKeycloakRealm(String keycloakRealm) { this.keycloakRealm = keycloakRealm; }
@@ -32,7 +38,13 @@ public class AppProperties {
     public String getApiUrl() { return apiUrl; }
     public void setApiUrl(String apiUrl) { this.apiUrl = apiUrl; }
 
+    /** For server-to-server calls (token exchange, refresh, logout) */
     public String getOidcBaseUrl() {
         return keycloakUrl + "/realms/" + keycloakRealm + "/protocol/openid-connect";
+    }
+
+    /** For browser redirects (login page) */
+    public String getOidcExternalUrl() {
+        return getKeycloakExternalUrl() + "/realms/" + keycloakRealm + "/protocol/openid-connect";
     }
 }

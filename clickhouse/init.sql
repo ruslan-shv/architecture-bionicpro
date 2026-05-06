@@ -124,7 +124,7 @@ TO bionicpro.cdc_telemetry AS
 SELECT
     JSONExtractUInt(JSONExtractRaw(message, 'after'), 'id') AS id,
     JSONExtractUInt(JSONExtractRaw(message, 'after'), 'client_id') AS client_id,
-    fromUnixTimestamp64Milli(JSONExtractInt(JSONExtractRaw(message, 'after'), 'ts') / 1000) AS ts,
+    toDateTime(intDiv(JSONExtractInt(JSONExtractRaw(message, 'after'), 'ts'), 1000000)) AS ts,
     JSONExtractUInt(JSONExtractRaw(message, 'after'), 'steps_count') AS steps_count,
     JSONExtractFloat(JSONExtractRaw(message, 'after'), 'battery_level') AS battery_level,
     JSONExtractFloat(JSONExtractRaw(message, 'after'), 'signal_strength') AS signal_strength,
